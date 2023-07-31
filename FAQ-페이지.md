@@ -1,6 +1,6 @@
-# 📋  게시물 그룹 관리 페이지
+# 📋 FAQ 페이지
 
-### 📊 포트폴리오 차트
+### 📂 FAQ 관리(등록,수정,삭제)
 
 ### 💻 code
 
@@ -8,403 +8,55 @@
 <summary>AdminMapper.xml</summary>
 
 ```
-<!-- 포트폴리오 chart -->
-	<select id="boardChartDay" resultType="Map">
+<!--faq 게시판 -->
+//faq 조회
+	<select parameterType="map" resultType="FaqDTO" id="faqList">
 		select
-		dayname(board_date)
-		as day,
-		count( dayname(board_date)) as cnt
-		from tbl_board
-		where
-		board_date >= date(now()) - interval 7 day
-		group by dayname(board_date)
-		order by case
-		when day='Monday' then 2
-		when day='Tuesday' then 3
-		when
-		day='Wednesday' then 4
-		when day='Thursday' then 5
-		when day='Friday' then
-		6
-		when day='Saturday' then 7
-		when day='Sunday' then 1
-		end asc;
-	</select>
-
-	<select id="boardChartMonth" resultType="Map">
-		select
-		monthname(board_date) as mon, count(board_number) as monCnt from
-		tbl_board tsc
-		group by monthname(board_date)
-		order by case
-		when
-		mon='January' then 1
-		when mon='February' then 2
-		when mon='March' then 3
-		when mon='April' then 4
-		when mon='May' then 5
-		when mon='June' then 6
-		when mon='July' then 7
-		when mon='August' then 8
-		when mon='September'
-		then 9
-		when mon='October' then 10
-		when mon='November' then 11
-		when
-		mon='December' then 12
-		end asc;
-	</select>
-```
-</details>
-
-<details>
-<summary>AdminFrontController.java</summary>
-
-```
-
-public class AdminFrontController extends HttpServlet{
-	
-	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		doProcess(req, resp);
-	} 
-	
-	@Override
-	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		doProcess(req, resp);
-	} 
-	
-	protected void doProcess(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		String target = req.getRequestURI().substring(req.getContextPath().length());
-		System.out.println(target);
-		
-		switch(target) {
-		case "/admin/boardChart.ad":
-			new adminBoardChartOk().execute(req,resp);
-			break;
-		case "/admin/boardMonthChart.ad":
-			new adminBoardMonthChartOk().execute(req,resp);
-			break;
-		
-		}
-	}
-}
-
-
-```
-</details>
-
-<details>
-<summary>AdminDAO.java</summary>
-
-```
-//차트 board
-	public List<Map<String, Integer>> boardChartDay() {
-	    return sqlSession.selectList("admin.boardChartDay");
-	}
-	
-	public List<Map<String, Integer>> boardChartMonth() {
-		return sqlSession.selectList("admin.boardChartMonth");
-	}
-
-```
-
-</details>
-
-<details>
-<summary>AdminBoardProgress.js</summary>
-
-```
-var dayBoardChart = document.getElementById('day-board-chart');
-var monthBoardChart = document.getElementById('month-board-chart');
-Chart.defaults.font.size = 16;
-Chart.defaults.font.family = 'Pretendard';
-
-var daylist = [];
-var cntlist = [];
-
-var MonthList = [];
-var MonthCnt = [];
-
-function chartAjax() {
-	$.ajax({
-		url: '/admin/boardChart.ad',
-		type: 'post',
-		dataType: 'json',
-		success: function(chart) {
-
-			$.each(chart, function() {
-				daylist.push(this["day"])
-				cntlist.push(this["cnt"])
-				
-			})
-			
-			console.log(daylist);
-			console.log(cntlist);
-			
-
-
-			const ctx = document.getElementById('day-board-chart').getContext('2d');
-			const myChart = new Chart(ctx, {
-				type: 'line',
-				data: {
-					labels: daylist,
-					datasets: [
-						{
-							type: 'line',
-							label: '포트폴리오 등록 수',
-							data: cntlist,
-							backgroundColor: 'rgba(53, 162, 263, 0.5)',
-							borderColor: 'rgb(53, 162, 263)',
-							borderRadius: 10,
-							borderWidth: 3
-						},
-						
-					]
-				},
-				options: {
-					responsive: false,
-					scales: {
-						y: {
-							beginAtZero: true,
-							suggestedMax: 30,
-							max: 30
-						}
-					}
-				}
-			});
-			
-
-		},
-		error: function() {
-			alert("통신 실패");
-		}
-	});
-}
-
-
-function MonChartAjax() {
-	$.ajax({
-		url: '/admin/boardMonthChart.ad',
-		type: 'post',
-		dataType: 'json',
-		success: function(chartMonth) {
-
-			$.each(chartMonth, function() {
-				MonthList.push(this["mon"])
-				MonthCnt.push(this["monCnt"])
-				
-			})
-			
-			console.log(daylist);
-			console.log(cntlist);
-			
-
-
-			const ctx2 = document.getElementById('month-board-chart').getContext('2d');
-			const myChart2 = new Chart(ctx2, {
-				type: 'line',
-				data: {
-					labels: MonthList,
-					datasets: [
-						{
-							type: 'line',
-							label: '포트폴리오 등록 수',
-							data: MonthCnt,
-							backgroundColor: 'rgba(53, 162, 263, 0.5)',
-							borderColor: 'rgb(53, 162, 263)',
-							borderRadius: 10,
-							borderWidth: 3
-						},
-						
-					]
-				},
-				options: {
-					responsive: false,
-					scales: {
-						y: {
-							beginAtZero: true,
-							suggestedMax: 150,
-							max: 150
-						}
-					}
-				}
-			});
-			
-
-		},
-		error: function() {
-			alert("통신 실패");
-		}
-	});
-}
-
-chartAjax();
-MonChartAjax();
-
-
-```
-
-</details>
-
-
-### 일별을 기준으로 데이터를 가져옵니다.
-<details>
-<summary>adminBoardChartOk .java</summary>
-
-```
-
-public class adminBoardChartOk implements Execute {
-
-	@Override
-	public void execute(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		AdminDAO adminDAO = new AdminDAO();
-		Gson gson = new Gson();
-
-		JsonArray chart = new JsonArray();
-		JsonArray chartMonth = new JsonArray();
-
-		List<Map<String, Integer>> chartList = adminDAO.boardChartDay();
-
-		System.out.println(chartList);
-		
-		adminDAO.boardChartDay().stream()
-		.map(gson::toJson)
-		.map(JsonParser::parseString)
-		.forEach(chart::add);
-		
-		
-		resp.setContentType("application/json; charset=utf-8");
-		PrintWriter out = resp.getWriter();
-		out.print(chart.toString());
-		out.close();
-
-	}
-
-}
-
-
-```
-
-</details>
-
-
-### 월별 성별을 기준으로 데이터를 가져옵니다.
-<details>
-<summary>adminBoardMonthChartOk.java</summary>
-
-```
-
-public class adminBoardMonthChartOk implements Execute {
-
-	@Override
-	public void execute(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		AdminDAO adminDAO = new AdminDAO();
-		Gson gson = new Gson();
-
-		JsonArray chartMonth = new JsonArray();
-
-		List<Map<String, Integer>> chartList = adminDAO.boardChartMonth();
-
-		System.out.println(chartList);
-
-		adminDAO.boardChartMonth().stream().map(gson::toJson).map(JsonParser::parseString).forEach(chartMonth::add);
-
-		resp.setContentType("application/json; charset=utf-8");
-		PrintWriter out = resp.getWriter();
-		out.print(chartMonth.toString());
-		out.close();
-	}
-
-}
-
-
-```
-
-</details>
-
-
-### 📷 View
-
-<details>
-<summary>스터디 그룹 차트 이미지</summary>
-
-![보드 차트](https://github.com/dafssdf/JSP_Portfoilo/assets/95078635/b577dedb-7865-4298-a158-ca55f072bc7e)
-
-</details>
-
-***
-
-### 📂 스터디 그룹 관리(조회,삭제,정렬,검색,페이징)
-
-### 💻 code
-
-<details>
-<summary>AdminMapper.xml</summary>
-
-```
-<!--포트폴리오 게시판 -->
-	<!--포트폴리오 리스트 검색 -->
-	<select id="boardList" parameterType="Map"
-		resultType="AdminBoardVo">
-		select tb.board_number ,tb.board_title
-		,tb.board_date,tb.board_content,tb.board_read_count,tm.member_id,tm.member_nickname
-		from tbl_board tb join tbl_member tm on tb.member_number =
-		tm.member_number
-		order by tb.board_number asc limit
-		#{startRow},#{rowCount}
-	</select>
-
-<!--포트폴리오 최신순 정렬  -->
-	<select id="boardListDesc" parameterType="Map"
-		resultType="AdminBoardVo">
-		select tb.board_number ,tb.board_title
-		,tb.board_date,tb.board_content,tb.board_read_count,tm.member_id,tm.member_nickname,
-		tmp.profile_system_name
-		from tbl_board tb join tbl_member tm on
-		tb.member_number =
-		tm.member_number
-		left join tbl_member_profile tmp on
-		tb.member_number = tmp.member_number order by tb.board_number desc
+		faq_number, faq_title, faq_content, faq_date, admin_number
+		from tbl_faq
 		limit
 		#{startRow},#{rowCount}
 	</select>
-
-<!-- 포트폴리오 개수 -->
-	<select id="boardTotal" resultType="_int">
-		select count(board_number)
-		from tbl_board tb
+//faq 개수
+	<select id="faqTotal" resultType="_int">
+		select count(faq_number) from
+		tbl_faq;
 	</select>
 
-<!-- 포트폴리오 삭제 -->
-	<delete id="boardDelete" parameterType="_int">
-		delete from tbl_board
-		where board_number = #{boarNumber};
-	</delete>
-
-<!--포트폴리오 검색  -->
-	<select id="boardSearch" resultType="AdminBoardVo"
-		parameterType="SearchVO">
-		select tb.board_number
-		,tb.board_title
-		,tb.board_date,tb.board_read_count,tm.member_id,tm.member_nickname
-		from tbl_board tb join tbl_member tm on
-		tb.member_number =
-		tm.member_number where member_id like concat('%', #{searchText}, '%')
-		order by
-		tb.board_number asc limit
-		#{startRow},#{rowCount}
+//faq 작성
+	<insert id="faqWrite" parameterType="faqDTO">
+		insert into tbl_faq
+		(faq_title, faq_content, admin_number)
+		values(#{faqTitle},
+		#{faqContent}, #{adminNumber});
+	</insert>
+//해당 관리자 이름으로 번호 조회
+	<select id="adminNumber" parameterType="string"
+		resultType="_int">
+		select admin_number from tbl_admin where admin_nickname =
+		#{adminNickname}
 	</select>
-
-<!-- 포트폴리오 검색 개수  -->
-	<select id="boardSearchTotal" resultType="_int">
+//관리자 번호로 작성한 게시물 조회
+	<select id="faqSelect" parameterType="_int" resultType="FaqDTO">
 		select
-		count(board_number) from tbl_board tb join tbl_member tm on
-		tm.member_number = tb.member_number
-		where tm.member_id like concat('%', #{searchText}, '%')
+		faq_number, faq_title, faq_content, faq_date,
+		admin_number
+		from tbl_faq
+		where faq_number = #{faqNumber};
 	</select>
-
-	<!--스터디 그룹 -->
+//faq 게시물 수정
+	<update id="faqUpdate" parameterType="FaqDTO">
+		update tbl_faq
+		set
+		faq_title= #{faqTitle}, faq_content= #{faqContent}, admin_number=
+		#{adminNumber}
+		where faq_number=#{faqNumber}
+	</update>
+//faq 게시물 삭제
+	<delete id="faqDelete" parameterType="_int">
+		delete from tbl_faq where
+		faq_number = #{faqNumber}
+	</delete>
 
 ```
 </details>
@@ -430,14 +82,27 @@ public class AdminFrontController extends HttpServlet{
 		System.out.println(target);
 		
 		switch(target) {
-		case "/admin/adminBoardListOk.ad":
-			new adminBoardListOk().execute(req,resp);
+		case "/admin/faq.ad":
+//			req.getRequestDispatcher("/app/admin/faq.jsp").forward(req, resp);
+			new adminfaqListOk().execute(req,resp);
 			break;
-		case "/admin/adminBoardDeleteOk.ad":
-			new adminBoardDeleteOk().execute(req,resp);
+		case "/admin/faqListOk.ad":
+			new adminfaqListOk().execute(req,resp);
 			break;
-		case "/admin/adminBoardSearchOk.ad":
-			new adminBoardSearchOk().execute(req,resp);
+		case "/admin/faqWrite.ad":
+			req.getRequestDispatcher("/app/admin/faqWrite.jsp").forward(req, resp);
+			break;
+		case "/admin/faqWriteOk.ad":
+			new adminfaqWriteOk().execute(req,resp);
+			break;
+		case "/admin/faqUpdate.ad":
+			new adminUpdate().execute(req,resp);
+			break;
+		case "/admin/faqUpdateOk.ad":
+			new adminFaqUpdateOk().execute(req,resp);
+			break;
+		case "/admin/faqDeleteOk.ad":
+			new adminFaqDeleteOk().execute(req,resp);
 			break;
 		}
 	}
@@ -451,138 +116,60 @@ public class AdminFrontController extends HttpServlet{
 <summary>AdminDAO.java</summary>
 
 ```
-//	포트폴리오
-	public List<AdminBoardVO> boardList(Map<String,Integer> pageMap) {
-		return sqlSession.selectList("admin.boardList",pageMap);
+//FAQ
+	public List<FaqDTO> faqList(Map<String,Integer> pageMap) {
+		return sqlSession.selectList("admin.faqList",pageMap);
 	}
 	
-	public List<AdminBoardVO> boardListDesc(Map<String,Integer> pageMap) {
-		return sqlSession.selectList("admin.boardListDesc",pageMap);
+	public int faqTotal() {
+		return sqlSession.selectOne("admin.faqTotal");
 	}
 	
-	public int boardTotal() {
-		return sqlSession.selectOne("admin.boardTotal");
+	public void faqWrite(FaqDTO faqDTO) {
+		sqlSession.insert("admin.faqWrite", faqDTO);
 	}
 	
-	public void boardDelete(int boardNumber) {
-		sqlSession.delete("admin.boardDelete",boardNumber);
+	public int adminNumber(String adminNickname) {
+		return sqlSession.selectOne("admin.adminNumber",adminNickname);
 	}
 	
-	public List<AdminBoardVO> boardSearch(String memberId) {
-		return sqlSession.selectList("admin.boardSearch",memberId);
-		
+	public List<FaqDTO> faqSelect(int faqNumber) {
+		return sqlSession.selectList("admin.faqSelect",faqNumber);
 	}
 	
-	public int boardSearchTotal(String memberId) {
-		return sqlSession.selectOne("admin.boardSearchTotal",memberId);
+	public void faqUpdate(FaqDTO faqDTO) {
+		sqlSession.update("admin.faqUpdate",faqDTO);
 	}
 	
-	public List<AdminGroupVO> boardSearch(SearchVO searchText) {
-		return sqlSession.selectList("admin.boardSearch",searchText);
+	public void faqDelete(int faqNumber) {
+		sqlSession.delete("admin.faqDelete",faqNumber);
 	}
 	
 ```
 
 </details>
 
-### 조회,검색,페이징,삭제
+### FAQ 조회,등록,수정,삭제
 
 <details>
-<summary>adminBoardListOk.java</summary>
+<summary>adminfaqListOk.java</summary>
 
 ```
-public class adminBoardListOk implements Execute {
-
-	@Override
-	public void execute(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		AdminDAO adminDAO =  new AdminDAO();
-		AdminBoardVO adminBoardVO = new AdminBoardVO();
-		List<AdminBoardVO> boardList = null;
-		
-		int total = adminDAO.boardTotal();
-		
-		String temp = req.getParameter("page");
-		String desc = req.getParameter("order");
-		String search = req.getParameter("search");
-		String memberId = req.getParameter("memberId");
-		
-		int page = temp == null ? 1 : Integer.valueOf(temp);
-		
-		int rowCount = 10;
-		
-		int pageCount = 5;
-		
-		int startRow = (page-1)*rowCount;
-		
-		int endPage = (int)(Math.ceil(page/(double)pageCount)*pageCount);
-		
-		int startPage = endPage - (pageCount -1);
-		
-		int realEndPage = (int)Math.ceil(total / (double)rowCount);
-		
-		endPage = endPage > realEndPage ? realEndPage : endPage;
-		
-		boolean prev = startPage >1;
-		boolean next= endPage != realEndPage;
-		
-		
-		
-		Map<String,Integer> pageMap = new HashMap<String, Integer>();
-		pageMap.put("startRow", startRow);
-		pageMap.put("rowCount", rowCount);
-		
-		
-		if(desc == null) {
-			boardList = adminDAO.boardList(pageMap);
-		}else {
-			boardList = adminDAO.boardListDesc(pageMap);
-		}
-		
-
-		System.out.println(boardList);
-		
-		req.setAttribute("boardList", boardList);
-		req.setAttribute("page", page);
-		req.setAttribute("startPage", startPage);
-		req.setAttribute("endPage", endPage);
-		req.setAttribute("prev", prev);
-		req.setAttribute("next", next);
-		req.setAttribute("total", total);
-		
-		req.getRequestDispatcher("/app/admin/adminBoardCheck.jsp").forward(req, resp);
-	}
-
-}
-
-
-```
-
-</details>
-
-<details>
-<summary>adminBoardSearchOk.java</summary>
-
-```
-
-public class adminBoardSearchOk implements Execute {
+public class adminfaqListOk implements Execute {
 
 	@Override
 	public void execute(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		AdminDAO adminDAO = new AdminDAO();
-		List<AdminGroupVO> boardList = null;
-		SearchVO searchVO = new SearchVO();
+		List<FaqDTO> faqlist = null;
 		
+		int total = adminDAO.faqTotal();
 
 		String temp = req.getParameter("page");
-		String desc = req.getParameter("order");
-		String memberId = req.getParameter("memberId");
-		searchVO.setSearchText(req.getParameter("memberId")); 
 		
-		int total = adminDAO.boardSearchTotal(memberId);
 
 		int page = temp == null ? 1 : Integer.valueOf(temp);
 
-		int rowCount = 10;
+		int rowCount = 5;
 
 		int pageCount = 5;
 
@@ -600,16 +187,16 @@ public class adminBoardSearchOk implements Execute {
 		boolean next = endPage != realEndPage;
 
 		Map<String, Integer> pageMap = new HashMap<String, Integer>();
-		searchVO.setStartRow(startRow);
-		searchVO.setRowCount(rowCount);
-		System.out.println(searchVO);
+		pageMap.put("startRow", startRow);
+		pageMap.put("rowCount", rowCount);
+		System.out.println(pageMap);
 
+		faqlist = adminDAO.faqList(pageMap);	
+			
+		System.out.println(faqlist);
+//		faqlist.get(0).getAdminNumber();
 		
-		boardList = adminDAO.boardSearch(searchVO);
-		
-		System.out.println(boardList);
-		System.out.println(total);
-		req.setAttribute("boardList", boardList);
+		req.setAttribute("faqlist", faqlist);
 		req.setAttribute("page", page);
 		req.setAttribute("startPage", startPage);
 		req.setAttribute("endPage", endPage);
@@ -618,10 +205,11 @@ public class adminBoardSearchOk implements Execute {
 		req.setAttribute("total", total);
 
 
-		req.getRequestDispatcher("/app/admin/adminBoardCheck.jsp").forward(req, resp);
+		req.getRequestDispatcher("/app/admin/faq.jsp").forward(req, resp);
 	}
 
 }
+
 
 
 ```
@@ -629,19 +217,65 @@ public class adminBoardSearchOk implements Execute {
 </details>
 
 <details>
-<summary>adminBoardDeleteOk.java</summary>
+<summary>adminfaqWriteOk.java</summary>
 
 ```
-public class adminBoardDeleteOk implements Execute {
+
+public class adminfaqWriteOk implements Execute {
 
 	@Override
 	public void execute(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		AdminDAO adminDAO = new AdminDAO();
+		FaqDTO faqDTO = new FaqDTO();
+		HttpSession session = req.getSession();
+		String adminNickname =(String) session.getAttribute("adminNickname");
+		System.out.println(adminNickname);
 		
-		int boardNumbrer = Integer.valueOf(req.getParameter("boardNumber")); 
-		adminDAO.boardDelete(boardNumbrer);
 		
-//		resp.sendRedirect("/admin/adminBoardCheckOk.ad");
+		faqDTO.setFaqTitle(req.getParameter("cafeTitle"));
+		faqDTO.setFaqContent(req.getParameter("editordata"));
+		faqDTO.setAdminNumber(adminDAO.adminNumber(adminNickname));
+		
+//		System.out.println(adminDAO.adminNumber(adminNickname));
+		System.out.println(faqDTO);
+		adminDAO.faqWrite(faqDTO);
+		
+		resp.sendRedirect("/admin/faqListOk.ad");
+		
+	}
+
+}
+
+
+
+```
+
+</details>
+
+<details>
+<summary>adminFaqUpdateOk .java</summary>
+
+```
+public class adminFaqUpdateOk implements Execute {
+
+	@Override
+	public void execute(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		AdminDAO adminDAO = new AdminDAO();
+		FaqDTO faqDTO = new FaqDTO();
+		HttpSession session = req.getSession();
+		String adminNickname =(String) session.getAttribute("adminNickname");
+		
+		faqDTO.setFaqNumber(Integer.valueOf(req.getParameter("faqNumber")));
+		faqDTO.setFaqTitle(req.getParameter("cafeTitle"));
+		faqDTO.setFaqContent(req.getParameter("editordata"));
+		faqDTO.setAdminNumber(adminDAO.adminNumber(adminNickname));
+		
+//		System.out.println(adminDAO.adminNumber(adminNickname));
+		System.out.println(faqDTO);
+		adminDAO.faqUpdate(faqDTO);
+		
+		resp.sendRedirect("/admin/faqListOk.ad");
+
 	}
 
 }
@@ -650,311 +284,76 @@ public class adminBoardDeleteOk implements Execute {
 </details>
 
 <details>
-<summary>adminBoardCheck.js</summary>
+<summary>adminFaqDeleteOk.java</summary>
 
 ```
-var $boardSearchInput = $('.board-search input');
-var $boardAlign01 = $('.align01');
-var $boardAlign02 = $('.align02');
-var $boardDelete = $('.delete');
+public class adminFaqDeleteOk implements Execute {
 
+	@Override
+	public void execute(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		int faqNumber = Integer.valueOf(req.getParameter("faqNumber"));
+		AdminDAO adminDAO = new AdminDAO();
+		
+		adminDAO.faqDelete(faqNumber);
+		
+		resp.sendRedirect("/admin/faqListOk.ad");
+		
+	}
 
-
-var boardTmp;
-var page;
-
-var total = $('.cafe-count').text();
-
-
-var rowCount = 10;
-
-var pageCount = 5;
-
-var startRow = (parseInt(page) - 1) * rowCount;
-
-var endPage = parseInt(Math.ceil(parseInt(page) / parseFloat(pageCount)) * pageCount);
-
-var startPage = endPage - (pageCount - 1);
-
-var realEndPage = parseInt(Math.ceil(total / parseFloat(rowCount)));
-
-var endPage = endPage > realEndPage ? realEndPage : endPage;
-
-
-window.onload = function() {
-	$('.board-search .material-symbols-outlined').css('color', '#65619E')
-	$(this).css('border', '1px solid #65619E');
-};
-// 검색창 클릭 시 css 변화
-$boardSearchInput.on('focus', function() {
-	$('.board-search .material-symbols-outlined').css('color', '#65619E')
-	$(this).css('border', '1px solid #65619E');
-});
-$boardSearchInput.on('blur', function() {
-	$('.board-search .material-symbols-outlined').css('color', '#bdbdbd')
-	$(this).css('border', '1px solid #bdbdbd');
-});
-
-if (boardTmp == 1) {
-	$boardAlign01.children().css('color', '#000000');
-	$boardAlign01.children('material-symbols-outlined').css('color', '#65619E');
-	$boardAlign02.children().css('color', '#bdbdbd');
 }
-
-if (boardTmp == 2) {
-	$boardAlign02.children().css('color', '#000000');
-	$boardAlign02.children('material-symbols-outlined').css('color', '#65619E');
-	$boardAlign01.children().css('color', '#bdbdbd');
-}
-
-
-
-// 정렬 버튼 클릭 시 css 변화
-$boardAlign01.on('click', function() {
-	$.ajax({
-		type: "GET", //전송방식을 지정한다 (POST,GET)
-		url: '/admin/adminBoardListOk.ad',//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-		dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-		error: function() {
-			alert("통신실패!!!!");
-		},
-		success: function(Parse_data) {
-			$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-			//alert("통신 데이터 값 : " + Parse_data);
-		}
-
-	});
-	boardTmp = 1;
-})
-$boardAlign02.on('click', function() {
-	$.ajax({
-		type: "GET", //전송방식을 지정한다 (POST,GET)
-		url: '/admin/adminBoardListOk.ad?order=desc',//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-		dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-		error: function() {
-			alert("통신실패!!!!");
-		},
-		success: function(Parse_data) {
-			$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-			//alert("통신 데이터 값 : " + Parse_data);
-		}
-
-	});
-	boardTmp = 2;
-
-})
-
-//삭제
-$(document).each(function() {
-	$('.board-table > tbody').on('click', '.delete', function() {
-		/*var isDelete = confirm('해당 회원 데이터를 삭제하시겠습니까?');
-		console.log($(this).prop("id"));
-		if (isDelete == true) {
-			$(this).parent().parent().hide();
-		}*/
-		let boardNumber = $(this).prop("id");
-		console.log(boardNumber);
-		$.ajax({
-			type: "GET",
-			url: "/admin/adminBoardDeleteOk.ad",
-			data: { boardNumber: boardNumber },
-			success: function() {
-				//alert("삭제되었습니다.");
-				location.reload();
-			},
-			error: function() {
-				//alert("통신 실패");
-			}
-		});
-	})
-});
-
-//검색
-$('.board-search > form > button').on('click', function() {
-	var memberId = $('.board-search > form > input').val();
-	$.ajax({
-		type: "GET",
-		url: "/admin/adminBoardSearchOk.ad",
-		data: { memberId: memberId },
-		success: function(Parse_data) {
-			$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-			//alert("통신 데이터 값 : " + Parse_data);
-			$('.board-search > form > input').val(memberId);
-		},
-		error: function() {
-			alert("통신 실패");
-		}
-	});
-	boardTmp = 3;
-})
-
-
-
-//페이징
-console.log(boardTmp);
-$('#paging').on('click', ".pageBtn", function() {
-
-	page = $(this).text().trim()
-
-
-	console.log($(this).text().trim());
-	if (boardTmp == 1  || boardTmp == undefined) {
-
-		$.ajax({
-			type: "GET", //전송방식을 지정한다 (POST,GET)
-			url: '/admin/adminBoardListOk.ad?page=' + $(this).text().trim(),//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-			dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-			error: function() {
-				alert("통신실패!!!!");
-			},
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-			}
-
-		});
-	} else if (boardTmp == 2) {
-		$.ajax({
-			type: "GET", //전송방식을 지정한다 (POST,GET)
-			url: '/admin/adminBoardListOk.ad?order=desc&page=' + $(this).text().trim(),//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-			dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-			error: function() {
-				alert("통신실패!!!!");
-			},
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-			}
-
-		});
-	} else {
-		var memberId = $('.board-search > form > input').val();
-		$.ajax({
-			type: "GET",
-			url: "/admin/adminBoardSearchOk.ad?page=" +$(this).text().trim(),
-			data: { memberId: memberId },
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-				$('.board-search > form > input').val(memberId);
-			},
-			error: function() {
-				alert("통신 실패");
-			}
-		});
-	}
-});
-
-
-//prev버튼
-$('#paging').on('click', ".prev", function() {
-	if (boardTmp == 1 ||boardTmp == undefined) {
-
-		$.ajax({
-			type: "GET", //전송방식을 지정한다 (POST,GET)
-			url: '/admin/adminBoardListOk.ad?page=' + (startPage - 1),//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-			dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-			error: function() {
-				alert("통신실패!!!!");
-			},
-			success: function(Parse_data) {
-				//alert("통신 데이터 값 : " + Parse_data);
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-			}
-
-		});
-	} else if (boardTmp == 2) {
-		$.ajax({
-			type: "GET", //전송방식을 지정한다 (POST,GET)
-			url: '/admin/adminBoardListOk.ad?order=desc&page=' + (startPage - 1),//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-			dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-			error: function() {
-				alert("통신실패!!!!");
-			},
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-			}
-
-		});
-	} else {
-		var memberId = $('.board-search > form > input').val();
-		$.ajax({
-			type: "GET",
-			url: "/admin/adminBoardSearchOk.ad?page=" +(startPage - 1),
-			data: { memberId: memberId },
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-				$('.board-search > form > input').val(memberId);
-			},
-			error: function() {
-				alert("통신 실패");
-			}
-		});
-	}
-});
-
-
-//next
-$('#paging').on('click', ".next", function() {
-	if (boardTmp == 1 || boardTmp == undefined) {
-
-		$.ajax({
-			type: "GET", //전송방식을 지정한다 (POST,GET)
-			url: '/admin/adminBoardListOk.ad?page=' + (endPage + 1),//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-			dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-			error: function() {
-				alert("통신실패!!!!");
-			},
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-			}
-
-		});
-	} else if (boardTmp == 2) {
-		$.ajax({
-			type: "GET", //전송방식을 지정한다 (POST,GET)
-			url: '/admin/adminBoardListOk.ad?order=desc&page=' + (endPage + 1),//호출 URL을 설정한다. GET방식일경우 뒤에 파라티터를 붙여서 사용해도된다.
-			dataType: "text",//호출한 페이지의 형식이다. xml,json,html,text등의 여러 방식을 사용할 수 있다.
-			error: function() {
-				alert("통신실패!!!!");
-			},
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-			}
-
-		});
-	}else {
-		var memberId = $('.board-search > form > input').val();
-		$.ajax({
-			type: "GET",
-			url: "/admin/adminBoardSearchOk.ad?page=" +(endPage + 1),
-			data: { memberId: memberId },
-			success: function(Parse_data) {
-				$("#list-content").html(Parse_data); //div에 받아온 값을 넣는다.
-				//alert("통신 데이터 값 : " + Parse_data);
-				$('.board-search > form > input').val(memberId);
-			},
-			error: function() {
-				alert("통신 실패");
-			}
-		});
-	}
-});
 
 ```
 
 </details>
+
+
+<details>
+<summary>faq.js</summary>
+
+```
+ $('.NoticeContent-serviceItemButton').on("click", function () {
+    
+      $(this).next().toggle();
+    $(this).children().children().last().children().animate({rotate:"180deg"}, 300);
+  });
+
+var adminNumber;
+
+$('.write').on('click', () => {
+   window.location.href = '/admin/faqWrite.ad';
+});
+
+$('.NoticeContent-container').on("click",".boardContent-edit",function(){
+	faqNumber = $(this).val();
+	window.location.href = '/admin/faqUpdate.ad?faqNumber=' + faqNumber;
+})
+
+
+$('.NoticeContent-container').on("click",".boardContent-delete",function(){
+	faqNumber = $(this).val();
+   window.location.href = '/admin/faqDeleteOk.ad?faqNumber=' + faqNumber;
+});
+
+
+
+```
+
+</details>
+
 
 ### 📷 View
 
 <details>
-<summary>그룹 관리 페이지</summary>
+<summary>faq 페이지</summary>
 
-![보트 관리 조회](https://github.com/dafssdf/JSP_Portfoilo/assets/95078635/1b9da668-7b8c-47f7-9d4a-4dcb61c21fb8)
+![faq 메인](https://github.com/dafssdf/JSP_Portfoilo/assets/95078635/8aa7c75a-cfdd-4833-b1a6-8f5f3b168d84)
+
+</details>
+
+<details>
+<summary>faq 등록 페이지</summary>
+
+![faq 등록](https://github.com/dafssdf/JSP_Portfoilo/assets/95078635/63790e89-9029-4bcc-9565-ae10dd6333c3)
 
 </details>
 
