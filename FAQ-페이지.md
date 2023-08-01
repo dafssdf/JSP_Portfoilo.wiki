@@ -7,7 +7,7 @@
 <details>
 <summary>AdminMapper.xml</summary>
 
-```
+```sql
 <!--faq 게시판 -->
 //faq 조회
 	<select parameterType="map" resultType="FaqDTO" id="faqList">
@@ -64,7 +64,7 @@
 <details>
 <summary>AdminFrontController.java</summary>
 
-```
+```java
 public class AdminFrontController extends HttpServlet{
 	
 	@Override
@@ -115,7 +115,7 @@ public class AdminFrontController extends HttpServlet{
 <details>
 <summary>AdminDAO.java</summary>
 
-```
+```java
 //FAQ
 	public List<FaqDTO> faqList(Map<String,Integer> pageMap) {
 		return sqlSession.selectList("admin.faqList",pageMap);
@@ -154,7 +154,7 @@ public class AdminFrontController extends HttpServlet{
 <details>
 <summary>adminfaqListOk.java</summary>
 
-```
+```java
 public class adminfaqListOk implements Execute {
 
 	@Override
@@ -219,7 +219,7 @@ public class adminfaqListOk implements Execute {
 <details>
 <summary>adminfaqWriteOk.java</summary>
 
-```
+```java
 
 public class adminfaqWriteOk implements Execute {
 
@@ -255,7 +255,7 @@ public class adminfaqWriteOk implements Execute {
 <details>
 <summary>adminFaqUpdateOk .java</summary>
 
-```
+```java
 public class adminFaqUpdateOk implements Execute {
 
 	@Override
@@ -286,7 +286,7 @@ public class adminFaqUpdateOk implements Execute {
 <details>
 <summary>adminFaqDeleteOk.java</summary>
 
-```
+```java
 public class adminFaqDeleteOk implements Execute {
 
 	@Override
@@ -310,7 +310,7 @@ public class adminFaqDeleteOk implements Execute {
 <details>
 <summary>faq.js</summary>
 
-```
+```JavaScript
  $('.NoticeContent-serviceItemButton').on("click", function () {
     
       $(this).next().toggle();
